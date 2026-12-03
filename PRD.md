@@ -24,14 +24,14 @@
 ![Settings, Unsubscribe card with the new row](screens/settings.png)
 
 - New last row in the card: checkbox "When a prospect unsubscribes, add them to the Do Not Contact List". No help text.
-- It stays enabled when "Include Unsubscribe Option in Emails" is off, because a reply can still unsubscribe.
+- It stays clickable when "Include Unsubscribe Option in Emails" is off, because a reply can still unsubscribe.
 - It covers unsubscribes from this sequence by reply, link or email header.
 
 | ID | Case | Expected | P |
 |---|---|---|---|
 | A1 | New sequence | Checkbox checked | P0 |
 | A2 | Sequence created before release | Checkbox unchecked | P0 |
-| A3 | "Include Unsubscribe Option in Emails" off | Checkbox enabled, value kept | P1 |
+| A3 | Turn "Include Unsubscribe Option in Emails" off | The new checkbox stays clickable and keeps its tick; a "Stop" reply still unsubscribes the prospect and adds them to the list | P1 |
 | A4 | Untick, Save, reload | Still unticked | P0 |
 
 ### 3.2 Reply handling
@@ -125,3 +125,4 @@ Existing log and icons; only these sentences change.
 | Date | Version | Sections | What changed |
 |---|---|---|---|
 | 3 Dec 2026 | v1 ([cde0494](https://github.com/product-team-sh/prd-unsubscribe-handling/commit/cde0494)) | All | First version: a reply asking to stop contact unsubscribes the prospect; every link click unsubscribes; per-sequence setting adds prospects who unsubscribe to the Global Do Not Contact List; new activity log sentences |
+| 3 Dec 2026 | v2 | 3.1 | Test A3 reworded: says the action, uses "clickable" instead of "enabled", and adds the outcome that a "Stop" reply still unsubscribes and adds to the list |

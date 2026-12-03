@@ -194,7 +194,7 @@ tr:hover td{background:var(--bg-secondary)}
 <figure><figcaption>Settings, Unsubscribe card with the new row</figcaption><img src="screens/settings.png" alt="Settings, Unsubscribe card with the new row" loading="lazy"></figure>
 <ul>
 <li>New last row in the card: checkbox "When a prospect unsubscribes, add them to the Do Not Contact List". No help text.</li>
-<li>It stays enabled when "Include Unsubscribe Option in Emails" is off, because a reply can still unsubscribe.</li>
+<li>It stays clickable when "Include Unsubscribe Option in Emails" is off, because a reply can still unsubscribe.</li>
 <li>It covers unsubscribes from this sequence by reply, link or email header.</li>
 </ul>
 <div class="tbl-wrap"><table>
@@ -221,8 +221,8 @@ tr:hover td{background:var(--bg-secondary)}
 </tr>
 <tr>
 <td>A3</td>
-<td>"Include Unsubscribe Option in Emails" off</td>
-<td>Checkbox enabled, value kept</td>
+<td>Turn "Include Unsubscribe Option in Emails" off</td>
+<td>The new checkbox stays clickable and keeps its tick; a "Stop" reply still unsubscribes the prospect and adds them to the list</td>
 <td>P1</td>
 </tr>
 <tr>
@@ -525,6 +525,12 @@ tr:hover td{background:var(--bg-secondary)}
 <td>v1 (<a href="https://github.com/product-team-sh/prd-unsubscribe-handling/commit/cde0494">cde0494</a>)</td>
 <td>All</td>
 <td>First version: a reply asking to stop contact unsubscribes the prospect; every link click unsubscribes; per-sequence setting adds prospects who unsubscribe to the Global Do Not Contact List; new activity log sentences</td>
+</tr>
+<tr>
+<td>3 Dec 2026</td>
+<td>v2</td>
+<td>3.1</td>
+<td>Test A3 reworded: says the action, uses "clickable" instead of "enabled", and adds the outcome that a "Stop" reply still unsubscribes and adds to the list</td>
 </tr>
 </tbody>
 </table></div>
