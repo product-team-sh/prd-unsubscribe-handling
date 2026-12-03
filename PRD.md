@@ -125,4 +125,4 @@ Existing log and icons; only these sentences change.
 | Date | Version | Sections | What changed |
 |---|---|---|---|
 | 3 Dec 2026 | v1 ([cde0494](https://github.com/product-team-sh/prd-unsubscribe-handling/commit/cde0494)) | All | First version: a reply asking to stop contact unsubscribes the prospect; every link click unsubscribes; per-sequence setting adds prospects who unsubscribe to the Global Do Not Contact List; new activity log sentences |
-| 3 Dec 2026 | v2 | 3.1 | Test A3 reworded: says the action, uses "clickable" instead of "enabled", and adds the outcome that a "Stop" reply still unsubscribes and adds to the list |
+| 3 Dec 2026 | v2 ([791e38c](https://github.com/product-team-sh/prd-unsubscribe-handling/commit/791e38c)) | 3.1 | Test A3 reworded: says the action, uses "clickable" instead of "enabled", and adds the outcome that a "Stop" reply still unsubscribes and adds to the list |
