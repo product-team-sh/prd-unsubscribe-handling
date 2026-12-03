@@ -119,3 +119,9 @@ Existing log and icons; only these sentences change.
 | prospect_unsubscribed | source (reply, link, header, manual), sequence id, added_to_dnc, seconds since sent |
 | prospect_replied_after_unsubscribe | hours since the reply unsubscribe |
 | unsubscribe_page | state (done, failed) |
+
+## 6. Change log
+
+| Date | Version | Sections | What changed |
+|---|---|---|---|
+| 3 Dec 2026 | v1 ([cde0494](https://github.com/product-team-sh/prd-unsubscribe-handling/commit/cde0494)) | All | First version: a reply asking to stop contact unsubscribes the prospect; every link click unsubscribes; per-sequence setting adds prospects who unsubscribe to the Global Do Not Contact List; new activity log sentences |
