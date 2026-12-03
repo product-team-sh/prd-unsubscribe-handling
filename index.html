@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsubscribe that always works</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#ffffff; --bg-secondary:#F9FAFB; --bg-tertiary:#F3F4F6;
+  --border:#E5E7EB; --border-strong:#D1D5DB;
+  --ink:#111827; --ink-secondary:#374151; --ink-tertiary:#6B7280; --ink-quiet:#9CA3AF;
+  --primary:#1D4ED8; --primary-hover:#1E40AF; --primary-tint:#EFF6FF; --primary-tint-border:#BFDBFE;
+  --success:#047857; --success-tint:#ECFDF5; --success-border:#A7F3D0;
+  --warning:#B45309; --warning-tint:#FFFBEB; --warning-border:#FDE68A;
+  --danger:#B91C1C; --danger-tint:#FEF2F2; --danger-border:#FECACA;
+  --radius-sm:4px; --radius-md:8px; --radius-lg:12px;
+  --content-w:760px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  font-size:15.5px;line-height:1.68;letter-spacing:-.001em;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-feature-settings:'cv11','ss01';text-rendering:optimizeLegibility}
+code{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--bg-tertiary);color:#B91C1C;padding:.1em .4em;border-radius:4px;border:1px solid var(--border)}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+::selection{background:var(--primary-tint-border)}
+
+.progress-rail{position:fixed;top:0;left:0;height:3px;background:var(--primary);
+  z-index:50;width:0%;transition:width .1s linear}
+
+.top-btn{position:fixed;right:28px;bottom:28px;width:42px;height:42px;border-radius:50%;
+  background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 14px rgba(17,24,39,.22);opacity:0;pointer-events:none;
+  transition:opacity .18s,transform .18s;font-size:16px;z-index:40;text-decoration:none}
+.top-btn.show{opacity:1;pointer-events:auto}
+.top-btn:hover{transform:translateY(-2px);text-decoration:none}
+
+.shell{display:flex;max-width:1240px;margin:0 auto}
+.sidebar{width:248px;flex-shrink:0;position:sticky;top:0;align-self:flex-start;
+  height:100vh;overflow-y:auto;padding:32px 16px 32px 24px;border-right:1px solid var(--border)}
+.sidebar-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-quiet);margin:0 0 12px 8px}
+.toc-l2{display:block;padding:7px 8px;border-radius:6px;font-size:13.5px;font-weight:600;
+  color:var(--ink-secondary)}
+.toc-l2:hover{background:var(--bg-secondary);text-decoration:none;color:var(--ink)}
+.toc-l2.active{background:var(--primary-tint);color:var(--primary-hover)}
+.toc-l3{display:block;padding:5px 8px 5px 22px;border-radius:6px;font-size:12.5px;
+  color:var(--ink-tertiary);border-left:2px solid transparent}
+.toc-l3:hover{background:var(--bg-secondary);text-decoration:none;color:var(--ink-secondary)}
+.toc-l3.active{color:var(--primary-hover);font-weight:600;border-left-color:var(--primary)}
+.toc-num{display:inline-block;min-width:20px;font-family:ui-monospace,monospace;font-size:.85em;
+  color:var(--primary);margin-right:4px}
+
+.main{flex:1;min-width:0;padding:56px 48px 120px}
+.content-col{max-width:var(--content-w)}
+
+.doc-header{max-width:var(--content-w);margin-bottom:8px;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--primary);margin:0 0 12px}
+.eyebrow::before{content:'';width:16px;height:2px;border-radius:1px;background:var(--primary)}
+.doc-header h1{font-size:36px;line-height:1.14;margin:0 0 4px;letter-spacing:-.02em;text-wrap:balance}
+
+.proto-embed{display:flex;align-items:center;gap:16px;max-width:var(--content-w);margin:28px 0 44px;
+  padding:18px 20px;border:1px solid var(--primary-tint-border);border-radius:var(--radius-lg);
+  background:var(--primary-tint);text-decoration:none;transition:background .12s}
+.proto-embed:hover{background:var(--primary-tint-border);text-decoration:none}
+.proto-embed-icon{flex-shrink:0;width:38px;height:38px;border-radius:50%;background:var(--primary);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+.proto-embed-title{margin:0 0 3px;font-size:14px;font-weight:700;color:var(--primary-hover)}
+.proto-embed-sub{margin:0;font-size:12.5px;color:var(--ink-secondary);max-width:520px}
+
+.sec{max-width:var(--content-w);padding-top:8px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin:52px 0 20px}
+.sec:first-of-type .sec-head{margin-top:8px}
+.sec-num{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;
+  width:31px;height:31px;border-radius:9px;background:linear-gradient(155deg,var(--primary),var(--primary-hover));
+  color:#fff;font-size:14px;font-weight:700;font-family:ui-monospace,monospace;
+  box-shadow:0 2px 6px rgba(29,78,216,.28)}
+.sec-head h2{font-size:22px;margin:0}
+
+.subsec{margin:36px 0}
+.subsec h3{font-size:16.5px;display:flex;align-items:center;gap:9px;margin:0 0 14px}
+.subsec-num{font-family:ui-monospace,monospace;font-size:12px;font-weight:700;color:var(--primary);
+  background:var(--primary-tint);border:1px solid var(--primary-tint-border);
+  padding:2px 7px;border-radius:5px}
+
+h4{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-tertiary);margin:36px 0 14px;padding-top:20px}
+h4::before{content:'';flex-shrink:0;width:14px;height:14px;border-radius:4px;
+  background:var(--primary-tint);border:1px solid var(--primary-tint-border)}
+h4::after{content:'';flex:1;height:1px;background:var(--border)}
+
+p{margin:0 0 15px;text-wrap:pretty}
+ul,ol{margin:0 0 15px;padding-left:21px}
+li{margin:0 0 9px;padding-left:2px}
+li::marker{color:var(--ink-quiet)}
+ul.nested{margin:9px 0 0;padding-left:19px}
+ul.nested li{margin-bottom:6px;font-size:.95em;color:var(--ink-secondary)}
+strong{font-weight:650;color:var(--ink)}
+em{color:var(--ink-secondary);font-style:italic}
+
+.hr{height:1px;background:var(--border);margin:32px 0 0;max-width:var(--content-w)}
+.hr + .sec .sec-head{margin-top:40px}
+
+figure{margin:20px 0;max-width:900px}
+figure img{width:100%;display:block;border:1px solid var(--border);border-radius:var(--radius-md);
+  box-shadow:0 1px 3px rgba(17,24,39,.06)}
+figcaption{margin-top:9px;font-size:12.5px;color:var(--ink-tertiary);font-style:italic;line-height:1.5}
+
+.tbl-wrap{max-width:100%;overflow-x:auto;margin:16px 0 22px;border:1px solid var(--border);
+  border-radius:var(--radius-md)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px}
+th{text-align:left;background:var(--bg-secondary);color:var(--ink-tertiary);
+  font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  padding:10px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--ink-secondary)}
+tr:last-child td{border-bottom:none}
+tr.row-quiet td{color:var(--ink-tertiary)}
+tr:hover td{background:var(--bg-secondary)}
+
+.id-pill{display:inline-block;font-family:ui-monospace,monospace;font-size:11.5px;font-weight:700;
+  color:var(--primary);background:var(--primary-tint);border:1px solid var(--primary-tint-border);
+  padding:2px 7px;border-radius:5px;white-space:nowrap}
+.id-pill.struck{color:var(--ink-quiet);background:var(--bg-tertiary);border-color:var(--border);
+  text-decoration:line-through}
+
+.pri-cell{white-space:nowrap}
+.pri{display:inline-flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:.03em;
+  padding:3px 8px;border-radius:5px;font-family:ui-monospace,monospace}
+.pri-P0{color:var(--danger);background:var(--danger-tint);border:1px solid var(--danger-border)}
+.pri-P1{color:var(--warning);background:var(--warning-tint);border:1px solid var(--warning-border)}
+.pri-P2{color:var(--ink-tertiary);background:var(--bg-tertiary);border:1px solid var(--border)}
+.pri-note{font-size:10.5px;color:var(--ink-tertiary);margin-top:4px;font-weight:500;
+  font-family:'Inter',sans-serif;max-width:130px;line-height:1.35}
+
+.stepper{display:flex;align-items:flex-start;max-width:var(--content-w);margin:8px 0 28px;
+  padding:20px 8px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.step{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:76px}
+.step-dot{width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;
+  font-family:ui-monospace,monospace;flex-shrink:0}
+.step-final .step-dot{background:var(--ink);}
+.step-label{margin-top:8px;font-size:11px;text-align:center;color:var(--ink-tertiary);
+  line-height:1.35;font-weight:600}
+.step-line{flex:1;height:2px;background:var(--border-strong);margin-top:17px;min-width:8px}
+
+@media (max-width: 980px){
+  .sidebar{display:none}
+  .main{padding:32px 20px 80px}
+}
+</style>
+<style>figure figcaption{margin:0 0 8px}</style>
+</head>
+<body>
+<div class="progress-rail"></div>
+<div class="shell">
+  <nav class="sidebar">
+    <p class="sidebar-title">Contents</p>
+<a class="toc-l2" href="#1-problem"><span class="toc-num">1</span>Problem</a>
+<a class="toc-l2" href="#2-what-we-re-building"><span class="toc-num">2</span>What we&#x27;re building</a>
+<a class="toc-l2" href="#3-requirements"><span class="toc-num">3</span>Requirements</a>
+<a class="toc-l2" href="#4-release-blockers"><span class="toc-num">4</span>Release blockers</a>
+<a class="toc-l2" href="#5-measurement-and-rollout"><span class="toc-num">5</span>Measurement and rollout</a>
+  </nav>
+  <main class="main">
+<header class="doc-header"><p class="eyebrow">Product Requirements Document</p><h1>PRD – Unsubscribe that always works</h1></header>
+<p><strong>Design of record:</strong> the screens in this document (violet dashed outline = new or changed) · <strong>Status:</strong> Draft, for review</p><section id="1-problem" class="sec"><div class="sec-head"><span class="sec-num">1</span><h2>Problem</h2></div>
+<ul>
+<li><strong>"Stop" replies don't unsubscribe.</strong> "Unsubscribe as Text" is the default since 3 Sep 2025 and is used by 42,166 sequences that sent in the last 90 days. Its footer says "Reply 'Stop' if you'd prefer not to receive messages at this time."<ul>
+<li>In the last 90 days, 20,241 prospects in 1,597 accounts got a Do Not Contact outcome on their reply and are still subscribed.</li>
+<li>1,837 of them have already been added to or emailed from another sequence.</li>
+</ul>
+</li>
+<li><strong>Early link clicks are ignored.</strong> A click on the unsubscribe link within 90 seconds of sending is dropped, yet the prospect is shown "You will no longer receive emails from us."</li>
+</ul>
+</section>
+<section id="2-what-we-re-building" class="sec"><div class="sec-head"><span class="sec-num">2</span><h2>What we&#x27;re building</h2></div>
+<ol>
+<li>A reply asking to stop contact ("Stop", "remove me", "take me off your list") is marked Do Not Contact and unsubscribes the prospect, exactly as a link click does.</li>
+<li>Every link click unsubscribes, at any time. The prospect sees "unsubscribed" only when it was saved.</li>
+<li>A per-sequence setting adds everyone who unsubscribes to the Global Do Not Contact List.</li>
+</ol>
+<p><strong>Invariant:</strong> once unsubscribed, the prospect is never emailed again by any sequence in the account.</p>
+</section>
+<section id="3-requirements" class="sec"><div class="sec-head"><span class="sec-num">3</span><h2>Requirements</h2></div>
+<h3 class="sub-h">3.1 Sequence &gt; Settings &gt; Unsubscribe</h3>
+<figure><figcaption>Settings, Unsubscribe card with the new row</figcaption><img src="screens/settings.png" alt="Settings, Unsubscribe card with the new row" loading="lazy"></figure>
+<ul>
+<li>New last row in the card: checkbox "When a prospect unsubscribes, add them to the Do Not Contact List". No help text.</li>
+<li>It stays enabled when "Include Unsubscribe Option in Emails" is off, because a reply can still unsubscribe.</li>
+<li>It covers unsubscribes from this sequence by reply, link or email header.</li>
+</ul>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Case</th>
+<th>Expected</th>
+<th>P</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td>New sequence</td>
+<td>Checkbox checked</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>Sequence created before release</td>
+<td>Checkbox unchecked</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>"Include Unsubscribe Option in Emails" off</td>
+<td>Checkbox enabled, value kept</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>Untick, Save, reload</td>
+<td>Still unticked</td>
+<td>P0</td>
+</tr>
+</tbody>
+</table></div>
+<h3 class="sub-h">3.2 Reply handling</h3>
+<figure><figcaption>Unified Inbox after a &quot;Stop&quot; reply</figcaption><img src="screens/inbox.png" alt="Unified Inbox after a &quot;Stop&quot; reply" loading="lazy"></figure>
+<ul>
+<li>In Unified Inbox and the Prospects tab, production's existing Unsubscribed label and outcome Do Not Contact show. No new UI.</li>
+</ul>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Case</th>
+<th>Expected</th>
+<th>P</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>Reply "Stop"</td>
+<td>Unsubscribed in every sequence; pending emails removed; outcome Do Not Contact</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Reply "STOP." / " stop " / "Remove me"</td>
+<td>Same as R1</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Reply "Stop" above the quoted email and a signature</td>
+<td>Same as R1</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Reply "Please stop by our booth on Friday"</td>
+<td>Not unsubscribed</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>Reply "Stop using this address, use my other one"</td>
+<td>Not unsubscribed</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>Custom unsubscribe message asks for "Cancel"; reply "Cancel"</td>
+<td>Same as R1</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>R9</td>
+<td>Reply "Please take me off your list going forward"</td>
+<td>Same as R1</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>Reply "Not interested, thanks"</td>
+<td>Outcome Not Interested; not unsubscribed</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>Reply "Stop" in an account with reply labelling turned off</td>
+<td>Same as R1</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>After R1, add the prospect to another sequence</td>
+<td>Refused by production's existing check ("Unsubscribed prospect")</td>
+<td>P0</td>
+</tr>
+</tbody>
+</table></div>
+<h3 class="sub-h">3.3 Unsubscribe link page (seen by the prospect)</h3>
+<figure><figcaption>Link page, failed state</figcaption><img src="screens/link-failed.png" alt="Link page, failed state" loading="lazy"></figure>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>When</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Done</td>
+<td>Link opened and the unsubscribe saved</td>
+<td>Unchanged: "You will no longer receive emails from us. We're sorry to see you go."</td>
+</tr>
+<tr>
+<td>Failed</td>
+<td>The unsubscribe could not be saved</td>
+<td>New: "We couldn't unsubscribe you." with a "Try again" button; existing "Report spam" link</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Case</th>
+<th>Expected</th>
+<th>P</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>One-step sequence, open the link 5 seconds after sending</td>
+<td>Unsubscribed (read back: CRM status)</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Multi-step sequence, same</td>
+<td>Same as L1</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>The save fails</td>
+<td>Failed state, never Done</td>
+<td>P0</td>
+</tr>
+</tbody>
+</table></div>
+<h3 class="sub-h">3.4 Global Do Not Contact List</h3>
+<figure><figcaption>Global Do Not Contact List with the auto-added entry</figcaption><img src="screens/dnc-list.png" alt="Global Do Not Contact List with the auto-added entry" loading="lazy"></figure>
+<p>With the setting on, the email is added to the list.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Unsubscribed by</th>
+<th>Added By shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reply</td>
+<td>Unsubscribed (reply)</td>
+</tr>
+<tr>
+<td>Link</td>
+<td>Unsubscribed (link)</td>
+</tr>
+<tr>
+<td>Email header</td>
+<td>Unsubscribed (header)</td>
+</tr>
+</tbody>
+</table></div>
+<p>No new list and no new columns.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Case</th>
+<th>Expected</th>
+<th>P</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td>R1, setting on</td>
+<td>Entry present, Added By "Unsubscribed (reply)"</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>R1, setting off</td>
+<td>No entry</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>N3</td>
+<td>Delete the prospect, re-import, add to a sequence</td>
+<td>Blocked by the list</td>
+<td>P0</td>
+</tr>
+</tbody>
+</table></div>
+<h3 class="sub-h">3.5 Prospect activity log</h3>
+<figure><figcaption>Prospect activity after a &quot;Stop&quot; reply</figcaption><img src="screens/activity.png" alt="Prospect activity after a &quot;Stop&quot; reply" loading="lazy"></figure>
+<p>Existing log and icons; only these sentences change.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Sentence</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unsubscribed by reply</td>
+<td>Dana Whitfield has unsubscribed by replying "Stop" (the word is quoted when the reply is a single word; otherwise: Dana Whitfield has unsubscribed by replying)</td>
+<td>Cause added to the existing "has unsubscribed" (<a href="https://github.com/saleshandy/saleshandy-edge/blob/6e0becf3d594a1c16df6610b557d3131b66a7f50/src/logger/enums/sentences.enum.ts#L7">sentences.enum.ts L7</a>)</td>
+</tr>
+<tr>
+<td>Unsubscribed by link</td>
+<td>Dana Whitfield has unsubscribed by clicking the unsubscribe link</td>
+<td>Cause added</td>
+</tr>
+<tr>
+<td>Unsubscribed by email header</td>
+<td>Dana Whitfield has unsubscribed using the unsubscribe option in their inbox</td>
+<td>Cause added</td>
+</tr>
+<tr>
+<td>Added by the setting</td>
+<td>Dana Whitfield has been added to the Global Do Not Contact List</td>
+<td>New sentence, plain text, existing Do Not Contact icon</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Case</th>
+<th>Expected</th>
+<th>P</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1</td>
+<td>After R1, setting on</td>
+<td>Both the unsubscribe and the list entries show</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>G2</td>
+<td>After L1</td>
+<td>"has unsubscribed by clicking the unsubscribe link"</td>
+<td>P1</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="4-release-blockers" class="sec"><div class="sec-head"><span class="sec-num">4</span><h2>Release blockers</h2></div>
+<ul>
+<li>An unsubscribed prospect gets no further email from any sequence in the account.</li>
+<li>The link page never shows Done unless the unsubscribe was saved.</li>
+<li>Reply text is never written to logs or analytics.</li>
+</ul>
+</section>
+<section id="5-measurement-and-rollout" class="sec"><div class="sec-head"><span class="sec-num">5</span><h2>Measurement and rollout</h2></div>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Properties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>prospect_unsubscribed</td>
+<td>source (reply, link, header, manual), sequence id, added_to_dnc, seconds since sent</td>
+</tr>
+<tr>
+<td>prospect_replied_after_unsubscribe</td>
+<td>hours since the reply unsubscribe</td>
+</tr>
+<tr>
+<td>unsubscribe_page</td>
+<td>state (done, failed)</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+  </main>
+</div>
+<a href="#" class="top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">&uarr;</a>
+
+<script>
+(function(){
+  var rail = document.querySelector('.progress-rail');
+  var topBtn = document.querySelector('.top-btn');
+  function onScroll(){
+    var h = document.documentElement;
+    var pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    if (rail) rail.style.width = pct + '%';
+    if (topBtn) topBtn.classList.toggle('show', h.scrollTop > 600);
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  var links = Array.from(document.querySelectorAll('.toc-l2, .toc-l3'));
+  var targets = links.map(function(l){ return document.getElementById(l.getAttribute('href').slice(1)); }).filter(Boolean);
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      var link = links[targets.indexOf(e.target)];
+      if (!link) return;
+      if (e.isIntersecting) {
+        links.forEach(function(l){ l.classList.remove('active'); });
+        link.classList.add('active');
+      }
+    });
+  }, {rootMargin: '-10% 0px -75% 0px'});
+  targets.forEach(function(t){ io.observe(t); });
+})();
+</script>
+
+</body>
+</html>
