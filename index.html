@@ -185,15 +185,17 @@ tr:hover td{background:var(--bg-secondary)}
 <ol>
 <li>A reply asking to stop contact ("Stop", "remove me", "take me off your list") is marked Do Not Contact and unsubscribes the prospect, exactly as a link click does.</li>
 <li>Every link click unsubscribes, at any time. The prospect sees "unsubscribed" only when it was saved.</li>
-<li>A per-sequence setting adds everyone who unsubscribes to the Global Do Not Contact List.</li>
+<li>A per-sequence setting adds everyone who unsubscribes to a Do Not Contact list the user picks; the Global Do Not Contact List is the default.</li>
 </ol>
 <p><strong>Invariant:</strong> once unsubscribed, the prospect is never emailed again by any sequence in the account.</p>
 </section>
 <section id="3-requirements" class="sec"><div class="sec-head"><span class="sec-num">3</span><h2>Requirements</h2></div>
 <h3 class="sub-h">3.1 Sequence &gt; Settings &gt; Unsubscribe</h3>
-<figure><figcaption>Settings, Unsubscribe card with the new row</figcaption><img src="screens/settings.png" alt="Settings, Unsubscribe card with the new row" loading="lazy"></figure>
+<figure><figcaption>Settings, Unsubscribe card with the new row and its list select</figcaption><img src="screens/settings.png" alt="Settings, Unsubscribe card with the new row and its list select" loading="lazy"></figure>
 <ul>
-<li>New last row in the card: checkbox "When a prospect unsubscribes, add them to the Do Not Contact List". No help text.</li>
+<li>New last row in the card: checkbox "When a prospect unsubscribes, add them to", then a select of the account's Do Not Contact lists on the same line. No help text.</li>
+<li>The select defaults to the Global Do Not Contact List and can be changed to any other list. It is disabled while the checkbox is unticked.</li>
+<li>If the chosen list is deleted, the sequence falls back to the Global Do Not Contact List. If that list no longer exists either, the select shows "Select a list" and Save asks for one while the checkbox is ticked.</li>
 <li>It stays clickable when "Include Unsubscribe Option in Emails" is off, because a reply can still unsubscribe.</li>
 <li>It covers unsubscribes from this sequence by reply, link or email header.</li>
 </ul>
@@ -230,6 +232,24 @@ tr:hover td{background:var(--bg-secondary)}
 <td>Untick, Save, reload</td>
 <td>Still unticked</td>
 <td>P0</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>New sequence</td>
+<td>Select shows "Global Do Not Contact List"</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>Pick "Current customers", Save, reload</td>
+<td>Still "Current customers"; the next unsubscribe is added to that list only</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>Delete the chosen list in Settings &gt; Do Not Contact List, reopen the sequence</td>
+<td>Select shows "Global Do Not Contact List"; the next unsubscribe is added there</td>
+<td>P1</td>
 </tr>
 </tbody>
 </table></div>
@@ -363,9 +383,9 @@ tr:hover td{background:var(--bg-secondary)}
 </tr>
 </tbody>
 </table></div>
-<h3 class="sub-h">3.4 Global Do Not Contact List</h3>
+<h3 class="sub-h">3.4 Do Not Contact List</h3>
 <figure><figcaption>Global Do Not Contact List with the auto-added entry</figcaption><img src="screens/dnc-list.png" alt="Global Do Not Contact List with the auto-added entry" loading="lazy"></figure>
-<p>With the setting on, the email is added to the list.</p>
+<p>With the setting on, the email is added to the list chosen in 3.1.</p>
 <div class="tbl-wrap"><table>
 <thead>
 <tr>
@@ -402,7 +422,7 @@ tr:hover td{background:var(--bg-secondary)}
 <tr>
 <td>N1</td>
 <td>R1, setting on</td>
-<td>Entry present, Added By "Unsubscribed (reply)"</td>
+<td>Entry present in the chosen list, Added By "Unsubscribed (reply)"</td>
 <td>P0</td>
 </tr>
 <tr>
@@ -448,7 +468,7 @@ tr:hover td{background:var(--bg-secondary)}
 </tr>
 <tr>
 <td>Added by the setting</td>
-<td>Dana Whitfield has been added to the Global Do Not Contact List</td>
+<td>Dana Whitfield has been added to the Global Do Not Contact List (the chosen list's name)</td>
 <td>New sentence, plain text, existing Do Not Contact icon</td>
 </tr>
 </tbody>
@@ -531,6 +551,12 @@ tr:hover td{background:var(--bg-secondary)}
 <td>v2 (<a href="https://github.com/product-team-sh/prd-unsubscribe-handling/commit/791e38c">791e38c</a>)</td>
 <td>3.1</td>
 <td>Test A3 reworded: says the action, uses "clickable" instead of "enabled", and adds the outcome that a "Stop" reply still unsubscribes and adds to the list</td>
+</tr>
+<tr>
+<td>8 Dec 2026</td>
+<td>v3 (VERSION)</td>
+<td>2, 3.1, 3.4, 3.5</td>
+<td>The setting picks the list: a select next to the checkbox, default Global Do Not Contact List, any other list allowed; fallback when the chosen list is deleted; tests A5 to A7</td>
 </tr>
 </tbody>
 </table></div>
