@@ -25,6 +25,7 @@
 
 - New last row in the card: checkbox "When a prospect unsubscribes, add them to", then a select of the account's Do Not Contact lists on the same line. No help text.
 - The select defaults to the Global Do Not Contact List and can be changed to any other list. It is disabled while the checkbox is unticked.
+- A screen reader reads the checkbox and the select as one sentence: "When a prospect unsubscribes, add them to Global Do Not Contact List".
 - If the chosen list is deleted, the sequence falls back to the Global Do Not Contact List. If that list no longer exists either, the select shows "Select a list" and Save asks for one while the checkbox is ticked.
 - It stays clickable when "Include Unsubscribe Option in Emails" is off, because a reply can still unsubscribe.
 - It covers unsubscribes from this sequence by reply, link or email header.
