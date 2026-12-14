@@ -165,9 +165,8 @@ tr:hover td{background:var(--bg-secondary)}
 <a class="toc-l2" href="#1-problem"><span class="toc-num">1</span>Problem</a>
 <a class="toc-l2" href="#2-what-we-re-building"><span class="toc-num">2</span>What we&#x27;re building</a>
 <a class="toc-l2" href="#3-requirements"><span class="toc-num">3</span>Requirements</a>
-<a class="toc-l2" href="#4-release-blockers"><span class="toc-num">4</span>Release blockers</a>
-<a class="toc-l2" href="#5-measurement-and-rollout"><span class="toc-num">5</span>Measurement and rollout</a>
-<a class="toc-l2" href="#6-change-log"><span class="toc-num">6</span>Change log</a>
+<a class="toc-l2" href="#4-measurement-and-rollout"><span class="toc-num">4</span>Measurement and rollout</a>
+<a class="toc-l2" href="#5-change-log"><span class="toc-num">5</span>Change log</a>
   </nav>
   <main class="main">
 <header class="doc-header"><p class="eyebrow">Product Requirements Document</p><h1>PRD – Unsubscribe that always works</h1></header>
@@ -193,9 +192,9 @@ tr:hover td{background:var(--bg-secondary)}
 <h3 class="sub-h">3.1 Sequence &gt; Settings &gt; Unsubscribe</h3>
 <figure><figcaption>Settings, Unsubscribe card with the new row and its list select</figcaption><img src="screens/settings.png" alt="Settings, Unsubscribe card with the new row and its list select" loading="lazy"></figure>
 <ul>
-<li>New last row in the card: checkbox "When a prospect unsubscribes, add them to", then a select of the account's Do Not Contact lists on the same line. No help text.</li>
+<li>New last row in the card: checkbox "When a prospect unsubscribes, add them to Do Not Contact list", then a short select of the account's Do Not Contact lists on its own line below, in the unsubscribe message select's style. No help text.</li>
 <li>The select defaults to the Global Do Not Contact List and can be changed to any other list. It is disabled while the checkbox is unticked.</li>
-<li>A screen reader reads the checkbox and the select as one sentence: "When a prospect unsubscribes, add them to Global Do Not Contact List".</li>
+<li>A screen reader reads the checkbox and the select together: "When a prospect unsubscribes, add them to Do Not Contact list, Global Do Not Contact List".</li>
 <li>If the chosen list is deleted, the sequence falls back to the Global Do Not Contact List. If that list no longer exists either, the select shows "Select a list" and Save asks for one while the checkbox is ticked.</li>
 <li>It stays clickable when "Include Unsubscribe Option in Emails" is off, because a reply can still unsubscribe.</li>
 <li>It covers unsubscribes from this sequence by reply, link or email header.</li>
@@ -350,7 +349,7 @@ tr:hover td{background:var(--bg-secondary)}
 <tr>
 <td>Failed</td>
 <td>The unsubscribe could not be saved</td>
-<td>New: "We couldn't unsubscribe you." with a "Try again" button; existing "Report spam" link</td>
+<td>New: "We couldn't unsubscribe you." with a "Try again" button. No "Report spam" link in this state</td>
 </tr>
 </tbody>
 </table></div>
@@ -397,15 +396,15 @@ tr:hover td{background:var(--bg-secondary)}
 <tbody>
 <tr>
 <td>Reply</td>
-<td>Unsubscribed (reply)</td>
+<td>Prospect via Unsubscribe (Reply)</td>
 </tr>
 <tr>
 <td>Link</td>
-<td>Unsubscribed (link)</td>
+<td>Prospect via Unsubscribe (Link)</td>
 </tr>
 <tr>
 <td>Email header</td>
-<td>Unsubscribed (header)</td>
+<td>Prospect via Unsubscribe (Email Header)</td>
 </tr>
 </tbody>
 </table></div>
@@ -423,7 +422,7 @@ tr:hover td{background:var(--bg-secondary)}
 <tr>
 <td>N1</td>
 <td>R1, setting on</td>
-<td>Entry present in the chosen list, Added By "Unsubscribed (reply)"</td>
+<td>Entry present in the chosen list, Added By "Prospect via Unsubscribe (Reply)"</td>
 <td>P0</td>
 </tr>
 <tr>
@@ -470,7 +469,7 @@ tr:hover td{background:var(--bg-secondary)}
 <tr>
 <td>Added by the setting</td>
 <td>Dana Whitfield has been added to the Global Do Not Contact List (the chosen list's name)</td>
-<td>New sentence, plain text, existing Do Not Contact icon</td>
+<td>New sentence; the list name links to that list's page in Settings &gt; Do Not Contact List; existing Do Not Contact icon</td>
 </tr>
 </tbody>
 </table></div>
@@ -499,14 +498,7 @@ tr:hover td{background:var(--bg-secondary)}
 </tbody>
 </table></div>
 </section>
-<section id="4-release-blockers" class="sec"><div class="sec-head"><span class="sec-num">4</span><h2>Release blockers</h2></div>
-<ul>
-<li>An unsubscribed prospect gets no further email from any sequence in the account.</li>
-<li>The link page never shows Done unless the unsubscribe was saved.</li>
-<li>Reply text is never written to logs or analytics.</li>
-</ul>
-</section>
-<section id="5-measurement-and-rollout" class="sec"><div class="sec-head"><span class="sec-num">5</span><h2>Measurement and rollout</h2></div>
+<section id="4-measurement-and-rollout" class="sec"><div class="sec-head"><span class="sec-num">4</span><h2>Measurement and rollout</h2></div>
 <div class="tbl-wrap"><table>
 <thead>
 <tr>
@@ -530,7 +522,7 @@ tr:hover td{background:var(--bg-secondary)}
 </tbody>
 </table></div>
 </section>
-<section id="6-change-log" class="sec"><div class="sec-head"><span class="sec-num">6</span><h2>Change log</h2></div>
+<section id="5-change-log" class="sec"><div class="sec-head"><span class="sec-num">5</span><h2>Change log</h2></div>
 <div class="tbl-wrap"><table>
 <thead>
 <tr>
@@ -558,6 +550,12 @@ tr:hover td{background:var(--bg-secondary)}
 <td>v3 (<a href="https://github.com/product-team-sh/prd-unsubscribe-handling/commit/a899cc8">a899cc8</a>)</td>
 <td>2, 3.1, 3.4, 3.5</td>
 <td>The setting picks the list: a select next to the checkbox, default Global Do Not Contact List, any other list allowed; fallback when the chosen list is deleted; tests A5 to A7</td>
+</tr>
+<tr>
+<td>14 Dec 2026</td>
+<td>v4</td>
+<td>3.1, 3.3, 3.4, 3.5, old 4</td>
+<td>Label reads "When a prospect unsubscribes, add them to Do Not Contact list"; the list select moves to its own line, short, in the message select's style; failed link page drops "Report spam"; Added By reads "Prospect via Unsubscribe (Reply / Link / Email Header)"; activity sentence links the list name; Release blockers section removed</td>
 </tr>
 </tbody>
 </table></div>

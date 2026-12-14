@@ -23,9 +23,9 @@
 
 ![Settings, Unsubscribe card with the new row and its list select](screens/settings.png)
 
-- New last row in the card: checkbox "When a prospect unsubscribes, add them to", then a select of the account's Do Not Contact lists on the same line. No help text.
+- New last row in the card: checkbox "When a prospect unsubscribes, add them to Do Not Contact list", then a short select of the account's Do Not Contact lists on its own line below, in the unsubscribe message select's style. No help text.
 - The select defaults to the Global Do Not Contact List and can be changed to any other list. It is disabled while the checkbox is unticked.
-- A screen reader reads the checkbox and the select as one sentence: "When a prospect unsubscribes, add them to Global Do Not Contact List".
+- A screen reader reads the checkbox and the select together: "When a prospect unsubscribes, add them to Do Not Contact list, Global Do Not Contact List".
 - If the chosen list is deleted, the sequence falls back to the Global Do Not Contact List. If that list no longer exists either, the select shows "Select a list" and Save asks for one while the checkbox is ticked.
 - It stays clickable when "Include Unsubscribe Option in Emails" is off, because a reply can still unsubscribe.
 - It covers unsubscribes from this sequence by reply, link or email header.
@@ -66,7 +66,7 @@
 | State | When | Content |
 |---|---|---|
 | Done | Link opened and the unsubscribe saved | Unchanged: "You will no longer receive emails from us. We're sorry to see you go." |
-| Failed | The unsubscribe could not be saved | New: "We couldn't unsubscribe you." with a "Try again" button; existing "Report spam" link |
+| Failed | The unsubscribe could not be saved | New: "We couldn't unsubscribe you." with a "Try again" button. No "Report spam" link in this state |
 
 | ID | Case | Expected | P |
 |---|---|---|---|
@@ -82,15 +82,15 @@ With the setting on, the email is added to the list chosen in 3.1.
 
 | Unsubscribed by | Added By shows |
 |---|---|
-| Reply | Unsubscribed (reply) |
-| Link | Unsubscribed (link) |
-| Email header | Unsubscribed (header) |
+| Reply | Prospect via Unsubscribe (Reply) |
+| Link | Prospect via Unsubscribe (Link) |
+| Email header | Prospect via Unsubscribe (Email Header) |
 
 No new list and no new columns.
 
 | ID | Case | Expected | P |
 |---|---|---|---|
-| N1 | R1, setting on | Entry present in the chosen list, Added By "Unsubscribed (reply)" | P0 |
+| N1 | R1, setting on | Entry present in the chosen list, Added By "Prospect via Unsubscribe (Reply)" | P0 |
 | N2 | R1, setting off | No entry | P0 |
 | N3 | Delete the prospect, re-import, add to a sequence | Blocked by the list | P0 |
 
@@ -105,20 +105,14 @@ Existing log and icons; only these sentences change.
 | Unsubscribed by reply | Dana Whitfield has unsubscribed by replying "Stop" (the word is quoted when the reply is a single word; otherwise: Dana Whitfield has unsubscribed by replying) | Cause added to the existing "has unsubscribed" ([sentences.enum.ts L7](https://github.com/saleshandy/saleshandy-edge/blob/6e0becf3d594a1c16df6610b557d3131b66a7f50/src/logger/enums/sentences.enum.ts#L7)) |
 | Unsubscribed by link | Dana Whitfield has unsubscribed by clicking the unsubscribe link | Cause added |
 | Unsubscribed by email header | Dana Whitfield has unsubscribed using the unsubscribe option in their inbox | Cause added |
-| Added by the setting | Dana Whitfield has been added to the Global Do Not Contact List (the chosen list's name) | New sentence, plain text, existing Do Not Contact icon |
+| Added by the setting | Dana Whitfield has been added to the Global Do Not Contact List (the chosen list's name) | New sentence; the list name links to that list's page in Settings > Do Not Contact List; existing Do Not Contact icon |
 
 | ID | Case | Expected | P |
 |---|---|---|---|
 | G1 | After R1, setting on | Both the unsubscribe and the list entries show | P0 |
 | G2 | After L1 | "has unsubscribed by clicking the unsubscribe link" | P1 |
 
-## 4. Release blockers
-
-- An unsubscribed prospect gets no further email from any sequence in the account.
-- The link page never shows Done unless the unsubscribe was saved.
-- Reply text is never written to logs or analytics.
-
-## 5. Measurement and rollout
+## 4. Measurement and rollout
 
 | Event | Properties |
 |---|---|
@@ -126,10 +120,11 @@ Existing log and icons; only these sentences change.
 | prospect_replied_after_unsubscribe | hours since the reply unsubscribe |
 | unsubscribe_page | state (done, failed) |
 
-## 6. Change log
+## 5. Change log
 
 | Date | Version | Sections | What changed |
 |---|---|---|---|
 | 3 Dec 2026 | v1 ([cde0494](https://github.com/product-team-sh/prd-unsubscribe-handling/commit/cde0494)) | All | First version: a reply asking to stop contact unsubscribes the prospect; every link click unsubscribes; per-sequence setting adds prospects who unsubscribe to the Global Do Not Contact List; new activity log sentences |
 | 3 Dec 2026 | v2 ([791e38c](https://github.com/product-team-sh/prd-unsubscribe-handling/commit/791e38c)) | 3.1 | Test A3 reworded: says the action, uses "clickable" instead of "enabled", and adds the outcome that a "Stop" reply still unsubscribes and adds to the list |
 | 8 Dec 2026 | v3 ([a899cc8](https://github.com/product-team-sh/prd-unsubscribe-handling/commit/a899cc8)) | 2, 3.1, 3.4, 3.5 | The setting picks the list: a select next to the checkbox, default Global Do Not Contact List, any other list allowed; fallback when the chosen list is deleted; tests A5 to A7 |
+| 14 Dec 2026 | v4 | 3.1, 3.3, 3.4, 3.5, old 4 | Label reads "When a prospect unsubscribes, add them to Do Not Contact list"; the list select moves to its own line, short, in the message select's style; failed link page drops "Report spam"; Added By reads "Prospect via Unsubscribe (Reply / Link / Email Header)"; activity sentence links the list name; Release blockers section removed |
